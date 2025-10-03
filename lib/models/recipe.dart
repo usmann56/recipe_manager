@@ -8,6 +8,7 @@ class Recipe {
   final int cookTime;
   final String difficulty;
   final int starRating; // Rating from 0 to 5
+  final bool isFavorite; // Whether the recipe is marked as favorite
 
   Recipe({
     required this.name,
@@ -19,5 +20,6 @@ class Recipe {
     required this.cookTime,
     required this.difficulty,
     required this.starRating,
+    required this.isFavorite,
   });
 }

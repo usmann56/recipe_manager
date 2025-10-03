@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/recipe.dart';
+import '../providers/recipe_provider.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key});
 
+  @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     // Get the recipe data passed from the home screen
     final Recipe recipe = ModalRoute.of(context)!.settings.arguments as Recipe;
+    final recipeProvider = Provider.of<RecipeProvider>(context);
+    final isFavorite = recipeProvider.isFavorite(recipe.name);
 
     return Scaffold(
       appBar: AppBar(
@@ -54,30 +63,7 @@ class DetailScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List.generate(5, (index) {
-                      return Icon(
-                        index < recipe.starRating
-                            ? Icons.star
-                            : Icons.star_border,
-                        size: 24,
-                        color: index < recipe.starRating
-                            ? Colors.amber
-                            : Colors.grey.shade300,
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "${recipe.starRating}/5",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -113,6 +99,7 @@ class DetailScreen extends StatelessWidget {
                     icon: Icons.star,
                     title: "Difficulty",
                     value: recipe.difficulty,
+                    rating: recipe.starRating,
                   ),
                 ),
               ],
@@ -213,22 +200,45 @@ class DetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Back button
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade600,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 12,
+            // Favorite and Back buttons
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => recipeProvider.toggleFavorite(recipe.name),
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isFavorite
+                        ? Colors.red
+                        : Colors.grey.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                   ),
                 ),
-                child: const Text("Back to Recipes"),
-              ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 12,
+                    ),
+                  ),
+                  child: const Text("Back to Recipes"),
+                ),
+              ],
             ),
           ],
         ),
@@ -240,6 +250,7 @@ class DetailScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String value,
+    int? rating,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -250,7 +261,17 @@ class DetailScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.blue.shade600, size: 24),
+          // Icon(icon, color: Colors.blue.shade600, size: 24),
+          rating != null
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    rating,
+                    (index) =>
+                        Icon(icon, color: Colors.blue.shade600, size: 16),
+                  ),
+                )
+              : Icon(icon, color: Colors.blue.shade600, size: 24),
           const SizedBox(height: 8),
           Text(
             title,
